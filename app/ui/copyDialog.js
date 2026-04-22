@@ -1,8 +1,9 @@
 const html = require('choo/html');
-const { copyToClipboard } = require('../utils');
+const { copyToClipboard, formatShareText } = require('../utils');
 const qr = require('./qr');
 
-module.exports = function(name, url) {
+module.exports = function(ownedFile) {
+  const { name, url } = ownedFile;
   const dialog = function(state, emit, close) {
     return html`
       <send-copy-dialog
@@ -66,7 +67,7 @@ module.exports = function(name, url) {
 
     function copy(event) {
       event.stopPropagation();
-      copyToClipboard(url);
+      copyToClipboard(formatShareText(ownedFile, state.translate));
       event.target.textContent = state.translate('copiedUrl');
       setTimeout(close, 1000);
     }

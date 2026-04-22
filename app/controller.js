@@ -161,7 +161,7 @@ export default function(state, emitter) {
       }
       state.modal = state.capabilities.share
         ? shareDialog(ownedFile.name, ownedFile.url)
-        : copyDialog(ownedFile.name, ownedFile.url);
+        : copyDialog(ownedFile);
     } catch (err) {
       if (err.message === '0') {
         //cancelled. do nothing

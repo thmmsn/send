@@ -87,6 +87,10 @@ totalSize = Total size: { $size }
 # the next line after the colon contains a file name
 copyLinkDescription = Copy the link to share your file:
 copyLinkButton = Copy link
+# Line included in the copied share text. $absolute is a local date-time with timezone (e.g. "2026-04-23 14:30 Europe/Oslo"), $timespan is a short relative duration (e.g. "23h 45m"), $downloadCount is a localised count (e.g. "1 download").
+copyShareTextExpiry = Expires { $absolute } ({ $timespan }) · { $downloadCount }
+# Shown at the end of a truncated file list in copied share text. $num is the number of additional files not listed.
+copyShareTextMoreFiles = … and { $num } more
 downloadTitle = Download files
 downloadDescription = This file was shared via { -send-brand } with end-to-end encryption and a link that automatically expires.
 trySendDescription = Try { -send-brand } for simple, safe file sharing.

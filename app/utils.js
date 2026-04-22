@@ -38,10 +38,12 @@ function isFile(id) {
 }
 
 function copyToClipboard(str) {
-  const aux = document.createElement('input');
-  aux.setAttribute('value', str);
+  const aux = document.createElement('textarea');
+  aux.value = str;
+  aux.setAttribute('readonly', '');
   aux.contentEditable = true;
-  aux.readOnly = true;
+  aux.style.position = 'absolute';
+  aux.style.left = '-9999px';
   document.body.appendChild(aux);
   if (navigator.userAgent.match(/iphone|ipad|ipod/i)) {
     const range = document.createRange();
@@ -255,6 +257,75 @@ function timeLeft(milliseconds) {
   return null;
 }
 
+function formatExpiryAbsolute(ms) {
+  const d = new Date(ms);
+  let tz = '';
+  try {
+    tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch (e) {
+    // no timezone info available
+  }
+  let formatted;
+  try {
+    formatted = new Intl.DateTimeFormat(locale(), {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).format(d);
+  } catch (e) {
+    formatted = d.toISOString().replace('T', ' ').slice(0, 16);
+  }
+  return tz ? `${formatted} ${tz}` : formatted;
+}
+
+function formatShareText(item, translate) {
+  const MAX_LIST = 5;
+  const files = Array.isArray(item.files)
+    ? item.files
+    : (item.manifest && item.manifest.files) || [];
+  const isMulti = files.length > 1;
+  const size = bytes(item.size);
+  const header = isMulti
+    ? `${item.name} (${size}, ${translate('fileCount', { num: files.length })})`
+    : `${item.name} (${size})`;
+
+  const lines = [header];
+
+  if (isMulti) {
+    for (const f of files.slice(0, MAX_LIST)) {
+      lines.push(`  \u2022 ${f.name}`);
+    }
+    if (files.length > MAX_LIST) {
+      lines.push(
+        '  ' +
+          translate('copyShareTextMoreFiles', {
+            num: files.length - MAX_LIST
+          })
+      );
+    }
+  }
+
+  if (item.expiresAt) {
+    const absolute = formatExpiryAbsolute(item.expiresAt);
+    const l10n = timeLeft(item.expiresAt - Date.now());
+    const timespan = l10n ? translate(l10n.id, l10n) : '';
+    const downloadCount = translate('downloadCount', {
+      num: (item.dlimit || 1) - (item.dtotal || 0)
+    });
+    lines.push(
+      translate('copyShareTextExpiry', { absolute, timespan, downloadCount })
+    );
+  }
+
+  lines.push('');
+  lines.push(item.url);
+
+  return lines.join('\n');
+}
+
 function platform() {
   if (typeof Android === 'object') {
     return 'android';
@@ -285,6 +356,7 @@ module.exports = {
   percent,
   number,
   copyToClipboard,
+  formatShareText,
   arrayToB64,
   b64ToArray,
   loadShim,

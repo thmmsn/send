@@ -6,6 +6,7 @@ const assets = require('../../common/assets');
 const {
   bytes,
   copyToClipboard,
+  formatShareText,
   list,
   percent,
   platform,
@@ -289,7 +290,7 @@ module.exports = function(state, emit, archive) {
 
   function copy(event) {
     event.stopPropagation();
-    copyToClipboard(archive.url);
+    copyToClipboard(formatShareText(archive, state.translate));
     const text = event.target.lastChild;
     text.textContent = state.translate('copiedUrl');
     setTimeout(
